@@ -115,7 +115,35 @@ document.getElementById('sendForm').style.display='none';
 document.getElementById('irisBox').style.display='block';
 document.getElementById('irisStatus').innerText='Opening Iris Camera... Look at camera';
 try{
-irisStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+// FIXED IRIS CAMERA - works on more phones
+async function startIris(){
+  let amt=document.getElementById('amt').value;
+  let acct=document.getElementById('acct').value;
+  if(!amt||amt<=0){alert('Enter amount');return;}
+  if(!acct||acct.length!=10){alert('Enter 10 digit account number');return;}
+  document.getElementById('sendForm').style.display='none';
+  document.getElementById('irisBox').style.display='block';
+  document.getElementById('irisStatus').innerText='Opening Iris Camera... Please Allow';
+  try{
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      document.getElementById('irisStatus').innerText='Your browser does not support camera. Open in Chrome.';
+      return;
+    }
+    // Try front camera first, then any camera
+    try{
+      irisStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false});
+    }catch(e){
+      irisStream=await navigator.mediaDevices.getUserMedia({video:true, audio:false});
+    }
+    let v=document.getElementById('irisVideo');
+    v.srcObject=irisStream;
+    await v.play();
+    document.getElementById('irisStatus').innerText='Camera Ready - Look straight, tap Scan My Iris Now';
+  }catch(e){
+    document.getElementById('irisStatus').innerText='Camera blocked: '+e.message+' - Tap Allow in browser, then try again.';
+    alert('Camera Error: '+e.message+'\n\nGo to Chrome > Site Settings > Camera > Allow');
+  }
+}
 document.getElementById('irisVideo').srcObject=irisStream;
 document.getElementById('irisStatus').innerText='Iris Camera Ready - Tap Scan My Iris Now';
 }catch(e){document.getElementById('irisStatus').innerText='Camera blocked. Allow camera to scan iris.';}
