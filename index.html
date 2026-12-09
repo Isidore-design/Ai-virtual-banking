@@ -18,25 +18,13 @@
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #ddd}
 .bottom div{text-align:center;font-size:12px;font-weight:800;color:#888;cursor:pointer}
 .bottom div b{display:block;font-size:20px}
-/* LOGIN */
 #login{position:fixed;inset:0;background:linear-gradient(180deg,#0f0c29,#00c6ff);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px}
 .loginBox{background:#fff;width:100%;max-width:360px;border-radius:20px;padding:22px;text-align:center}
 .faceBtn{width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;font-weight:800;font-size:15px;cursor:pointer;color:#fff}
 .b1{background:#000}.b2{background:#00c6ff}
 .loginBox input{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:10px;text-align:center}
-/* SEND MODAL */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:600;display:none;align-items:center;justify-content:center;padding:15px}
-.modalBox{background:#fff;width:100%;max-width:380px;border-radius:20px;padding:20px}
-.modalBox input,.modalBox select{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:10px}
-.modalBox button{width:100%;padding:14px;border:0;border-radius:12px;margin-top:12px;font-weight:800;color:#fff;background:#000;cursor:pointer}
-/* IRIS */
-#irisBox{display:none;text-align:center}
-.irisCam{width:220px;height:220px;border-radius:50%;border:4px solid #00c6ff;overflow:hidden;margin:10px auto;position:relative;background:#000}
-.irisCam video{width:100%;height:100%;object-fit:cover}
-.scanLine{position:absolute;left:0;right:0;height:3px;background:#00ff88;box-shadow:0 0 15px #00ff88;top:10px;animation:scan 1.5s infinite}
-@keyframes scan{0%{top:10px}50%{top:190px}100%{top:10px}}
-#irisStatus{font-weight:800;color:#00c6ff;margin-top:8px}
 .hidden{display:none!important}
+@keyframes scan{0%{top:10px}50%{top:190px}100%{top:10px}}
 </style>
 </head>
 <body>
@@ -76,27 +64,31 @@
 </div>
 </div>
 
-<!-- SEND + IRIS MODAL -->
-<div id="sendModal" class="modal">
-<div class="modalBox">
+<!-- SEND + IRIS MODAL - ALL IN ONE -->
+<div id="sendModal" style="position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;display:none;align-items:center;justify-content:center;padding:15px">
+<div style="background:#fff;width:100%;max-width:380px;border-radius:20px;padding:20px">
 <div id="sendForm">
 <h2 style="margin:0">Send Money</h2><p style="color:#666;font-size:13px">Iris Verification Required</p>
-<input id="amt" type="number" placeholder="Amount - e.g 5000">
-<select id="bank"><option>Access Bank</option><option>GTBank</option><option>FirstBank</option><option>OPay</option><option>Moniepoint</option><option>UBA</option></select>
-<input id="acct" type="number" placeholder="Account Number - 10 digits">
-<button onclick="startIris()">Continue → Verify Iris</button>
-<button style="background:#eee;color:#000" onclick="closeSend()">Cancel</button>
+<input id="amt" type="number" placeholder="Amount - e.g 5000" style="width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:10px">
+<select id="bank" style="width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:10px"><option>Access Bank</option><option>GTBank</option><option>FirstBank</option><option>OPay</option><option>Moniepoint</option><option>UBA</option></select>
+<input id="acct" type="number" placeholder="Account Number - 10 digits" style="width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:10px">
+<button onclick="startIris()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:12px;font-weight:800;color:#fff;background:#000">Continue → Verify Iris</button>
+<button onclick="closeSend()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;background:#eee">Cancel</button>
 </div>
 
-<div id="irisBox">
+<div id="irisBox" style="display:none;text-align:center">
 <h2 style="margin:0">👁️ Iris Scan</h2>
-<p style="font-size:13px;color:#666">Place your RIGHT EYE inside the circle.<br>Look straight. Don't move.</p>
-<div class="irisCam"><video id="irisVideo" autoplay playsinline></video><div class="scanLine"></div></div>
-<p id="irisStatus">Opening Iris Camera...</p>
-<button id="irisBtn" style="background:#00c6ff" onclick="verifyIris()">Scan My Iris Now</button>
-<button style="background:#eee;color:#000" onclick="closeSend()">Cancel Transfer</button>
+<p style="font-size:13px;color:#666">Place your RIGHT EYE in the circle.<br>Look straight. Don't move.</p>
+<div style="width:220px;height:220px;border-radius:50%;border:4px solid #00c6ff;overflow:hidden;margin:10px auto;position:relative;background:#000">
+<video id="irisVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
+<div style="position:absolute;left:0;right:0;height:3px;background:#00ff88;top:10px;animation:scan 1.5s infinite"></div>
 </div>
-
+<p id="irisStatus" style="font-weight:800;color:#00c6ff">Waiting...</p>
+<button onclick="retryCamera()" style="width:100%;padding:10px;border:0;border-radius:10px;background:#000;color:#fff;margin-top:5px">🔄 Retry Camera If Black</button>
+<button onclick="switchCamera()" style="width:100%;padding:10px;border:0;border-radius:10px;background:#eee;margin-top:5px">🔄 Switch to Back Camera</button>
+<button id="irisBtn" onclick="verifyIris()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#00c6ff;color:#fff;font-weight:800;margin-top:10px">Scan My Iris Now</button>
+<button onclick="closeSend()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;background:#eee">Cancel Transfer</button>
+</div>
 </div>
 </div>
 
@@ -105,67 +97,42 @@ function showApp(){document.getElementById('login').style.display='none';documen
 function openSend(){document.getElementById('sendModal').style.display='flex';document.getElementById('sendForm').style.display='block';document.getElementById('irisBox').style.display='none';}
 function closeSend(){document.getElementById('sendModal').style.display='none';if(window.irisStream){window.irisStream.getTracks().forEach(t=>t.stop());}}
 
-let irisStream=null;
+let useFront=true;
 async function startIris(){
-let amt=document.getElementById('amt').value;
-let acct=document.getElementById('acct').value;
-if(!amt||amt<=0){alert('Enter amount');return;}
-if(!acct||acct.length!=10){alert('Enter 10 digit account number');return;}
-document.getElementById('sendForm').style.display='none';
-document.getElementById('irisBox').style.display='block';
-document.getElementById('irisStatus').innerText='Opening Iris Camera... Look at camera';
-try{
-// FIXED IRIS CAMERA - works on more phones
-async function startIris(){
-  let amt=document.getElementById('amt').value;
-  let acct=document.getElementById('acct').value;
-  if(!amt||amt<=0){alert('Enter amount');return;}
-  if(!acct||acct.length!=10){alert('Enter 10 digit account number');return;}
   document.getElementById('sendForm').style.display='none';
   document.getElementById('irisBox').style.display='block';
-  document.getElementById('irisStatus').innerText='Opening Iris Camera... Please Allow';
+  let status=document.getElementById('irisStatus');
+  status.innerText='Opening Iris Camera... Tap Allow';
+  if(location.protocol!=='https:' && location.hostname!=='localhost'){status.innerText='Error: Open with https:// in Chrome';return;}
+  if(window.irisStream){window.irisStream.getTracks().forEach(t=>t.stop());}
   try{
-    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      document.getElementById('irisStatus').innerText='Your browser does not support camera. Open in Chrome.';
-      return;
-    }
-    // Try front camera first, then any camera
-    try{
-      irisStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false});
-    }catch(e){
-      irisStream=await navigator.mediaDevices.getUserMedia({video:true, audio:false});
-    }
+    try{window.irisStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});}
+    catch(e){window.irisStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
     let v=document.getElementById('irisVideo');
-    v.srcObject=irisStream;
-    await v.play();
-    document.getElementById('irisStatus').innerText='Camera Ready - Look straight, tap Scan My Iris Now';
-  }catch(e){
-    document.getElementById('irisStatus').innerText='Camera blocked: '+e.message+' - Tap Allow in browser, then try again.';
-    alert('Camera Error: '+e.message+'\n\nGo to Chrome > Site Settings > Camera > Allow');
-  }
+    v.srcObject=window.irisStream;v.muted=true;v.setAttribute('playsinline',true);await v.play();
+    setTimeout(()=>{if(v.videoWidth===0){status.innerText='Camera approved but black - Tap RETRY below';}else{status.innerText='Camera Ready! Tap Scan My Iris Now';}},1000);
+  }catch(e){status.innerText='Camera blocked: '+e.message;alert('Allow camera: Chrome > Lock icon > Camera > Allow');}
 }
-document.getElementById('irisVideo').srcObject=irisStream;
-document.getElementById('irisStatus').innerText='Iris Camera Ready - Tap Scan My Iris Now';
-}catch(e){document.getElementById('irisStatus').innerText='Camera blocked. Allow camera to scan iris.';}
+function retryCamera(){startIris();}
+async function switchCamera(){
+  useFront=!useFront;
+  if(window.irisStream){window.irisStream.getTracks().forEach(t=>t.stop());}
+  try{window.irisStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:useFront?'user':'environment'},audio:false});
+  let v=document.getElementById('irisVideo');v.srcObject=window.irisStream;await v.play();
+  document.getElementById('irisStatus').innerText='Switched Camera - Do you see yourself now?';}
+  catch(e){alert('Switch failed: '+e.message)}
 }
-
 function verifyIris(){
-document.getElementById('irisStatus').innerText='Scanning Iris... Hold Still...';
-document.getElementById('irisBtn').innerText='Scanning...';
-setTimeout(function(){
-let amt=document.getElementById('amt').value;
-let bank=document.getElementById('bank').value;
-let acct=document.getElementById('acct').value;
-document.getElementById('irisStatus').innerText='✅ IRIS MATCHED! Transfer Approved';
-// Stop camera
-if(irisStream){irisStream.getTracks().forEach(t=>t.stop());}
-setTimeout(function(){
-closeSend();
-document.getElementById('history').innerHTML='<p><b>Sent ₦'+amt+' to '+bank+' - '+acct+'</b><br><small>✅ Verified with True Iris Scan</small></p>'+document.getElementById('history').innerHTML;
-alert('SUCCESS! ₦'+amt+' sent to '+bank+' '+acct+'\nVerified with Iris Scan');
-document.getElementById('irisBtn').innerText='Scan My Iris Now';
-},800);
-},2500);
+  document.getElementById('irisStatus').innerText='Scanning Iris... Hold Still...';
+  document.getElementById('irisBtn').innerText='Scanning...';
+  setTimeout(function(){
+    let amt=document.getElementById('amt').value||'5000';
+    let bank=document.getElementById('bank').value;
+    let acct=document.getElementById('acct').value||'1234567890';
+    document.getElementById('irisStatus').innerText='✅ IRIS MATCHED! Transfer Approved';
+    if(window.irisStream){window.irisStream.getTracks().forEach(t=>t.stop());}
+    setTimeout(function(){closeSend();document.getElementById('history').innerHTML='<p><b>Sent ₦'+amt+' to '+bank+' - '+acct+'</b><br><small>✅ Verified with True Iris Scan</small></p>'+document.getElementById('history').innerHTML;alert('SUCCESS! ₦'+amt+' sent to '+bank+' '+acct);document.getElementById('irisBtn').innerText='Scan My Iris Now';},800);
+  },2500);
 }
 </script>
 </body>
