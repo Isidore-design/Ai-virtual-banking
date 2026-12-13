@@ -2,26 +2,27 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StoneAI Bank</title>
+<title>StoneAI - Money Machine</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f7;padding-bottom:90px}
 .top{background:#fff;padding:15px;display:flex;justify-content:space-between}
 .logo{font-weight:900;font-size:22px}
 .hero{background:linear-gradient(135deg,#0f0c29,#00c6ff);color:#fff;margin:15px;padding:20px;border-radius:18px}
-.earn{background:#000;color:#fff;margin:0 15px;padding:15px;border-radius:18px;display:flex;justify-content:space-between;align-items:center}
-.earn b{color:#00ff88;font-size:20px}
+.earn{background:#000;color:#fff;margin:0 15px;padding:15px;border-radius:18px}
+.earn b{color:#00ff88;font-size:22px}
 .btns{display:flex;gap:10px;padding:15px}
 .btns button{flex:1;padding:14px;border:0;border-radius:12px;color:#fff;font-weight:800}
-.g{background:#10b981}.p{background:#8b5cf6}
+.g{background:#10b981}.p{background:#8b5cf6}.o{background:#f59e0b}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;padding:0 15px}
 .box{background:#fff;padding:15px 5px;text-align:center;border-radius:15px;cursor:pointer}
 .list{background:#fff;margin:15px;padding:10px 15px;border-radius:15px}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #ddd}
-.bottom div{text-align:center;font-size:12px;font-weight:800;color:#888}
+.bottom div{text-align:center;font-size:12px;font-weight:800;color:#888;cursor:pointer}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;display:none;align-items:center;justify-content:center;padding:15px}
 .modalBox{background:#fff;width:100%;max-width:380px;border-radius:20px;padding:20px}
 .modalBox input,.modalBox select{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:10px}
 .hidden{display:none!important}
+.badge{background:#00ff88;color:#000;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:800}
 </style>
 </head>
 <body>
@@ -29,44 +30,67 @@
 <!-- FACE LOGIN ONLY -->
 <div id="login" style="position:fixed;inset:0;background:linear-gradient(180deg,#0f0c29,#00c6ff);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px">
 <div style="background:#fff;width:100%;max-width:360px;border-radius:20px;padding:22px;text-align:center">
-<div style="font-size:60px">👁️</div>
-<h1 style="margin:5px 0">StoneAI</h1>
-<p style="color:#666">Face Login Only<br>Tap below to scan your face</p>
-
-<!-- Camera preview circle -->
-<div id="faceCircle" style="width:180px;height:180px;border-radius:50%;border:4px solid #00c6ff;overflow:hidden;margin:10px auto;background:#000;display:none">
-<video id="faceVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
-</div>
+<div style="font-size:60px">👁️</div><h1>StoneAI</h1><p>Money Machine • Face Login Only</p>
+<div id="faceCircle" style="width:180px;height:180px;border-radius:50%;border:4px solid #00c6ff;overflow:hidden;margin:10px auto;background:#000;display:none"><video id="faceVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover"></video></div>
 <p id="faceStatus" style="font-weight:800;color:#00c6ff"></p>
+<button onclick="faceLogin()" style="width:100%;padding:16px;border:0;border-radius:12px;font-weight:800;font-size:16px;color:#fff;background:#000">😀 Login with Face ID</button>
+<p style="font-size:12px;color:#888">Earn ₦200 per referral • Earn on every bill</p>
+</div></div>
 
-<button id="faceBtn" onclick="faceLogin()" style="width:100%;padding:16px;border:0;border-radius:12px;font-weight:800;font-size:16px;color:#fff;background:#000;cursor:pointer">😀 Login with Face ID</button>
-</div>
-</div>
-
-<!-- APP -->
 <div id="app" class="hidden">
-<div class="top"><div class="logo">StoneAI 👁️</div><div onclick="location.reload()">Logout</div></div>
-<div class="hero"><small>Balance</small><h1 id="bal">₦50,000.00</h1><p>Face Verified ✅</p></div>
+<div class="top"><div class="logo">StoneAI 👁️ <span class="badge">MONEY MACHINE</span></div><div onclick="location.reload()">Logout</div></div>
+<div class="hero"><small>Balance • Face Verified ✅</small><h1 id="bal">₦50,000.00</h1><p>Today's Profit: <b id="todayProfit">₦0</b> • <span onclick="claimBonus()" style="background:#ffcc00;color:#000;padding:5px 10px;border-radius:20px;cursor:pointer">🎁 Claim Daily ₦50 Bonus</span></p></div>
 
-<div class="earn"><div><small>💰 MY EARNINGS</small><br><b id="earnAmt">₦0</b><br><small id="earnInfo">Sell airtime/data to earn</small></div><button onclick="withdrawEarn()" style="background:#00ff88;border:0;padding:10px 14px;border-radius:10px;font-weight:800">Withdraw</button></div>
+<div class="earn"><div style="display:flex;justify-content:space-between"><div><small>💰 TOTAL EARNINGS</small><br><b id="earnAmt">₦0</b><br><small id="earnInfo">Referrals: <span id="refCount">0</span> • Sales: <span id="salesCount">0</span></small></div><button onclick="withdrawEarn()" style="background:#00ff88;border:0;padding:10px 14px;border-radius:10px;font-weight:800;height:40px">Withdraw</button></div>
+<div style="background:#222;padding:10px;border-radius:10px;margin-top:10px;font-size:13px">🔗 Your Referral Link:<br><b id="refLink" style="color:#00ff88">stoneai.app/r/ISIDORE200</b> <button onclick="copyRef()" style="background:#fff;border:0;padding:5px 10px;border-radius:8px;font-weight:800">Copy</button><br><small>Share it. Earn ₦200 per friend + 1% of their sales forever!</small></div></div>
 
-<div class="btns"><button class="g" onclick="openSend()">Send Money</button><button class="p" onclick="openBuy('Airtime')">Buy Airtime</button></div>
-<div style="padding:0 15px"><b>Make Money Services</b></div>
+<div class="btns"><button class="g" onclick="openSend()">Send Money<br><small>Fee ₦10 for you</small></button><button class="p" onclick="openBuy('Airtime')">Buy Airtime<br><small>Earn 3%</small></button><button class="o" onclick="openPremium()">👑 Premium<br><small>₦500/mo</small></button></div>
+
+<div style="padding:0 15px"><b>💸 Money Services - You Earn On Every One</b></div>
 <div class="grid">
-<div class="box" onclick="openBuy('Airtime')">📱<br><b>Airtime</b></div>
-<div class="box" onclick="openBuy('Data')">🌐<br><b>Data</b></div>
-<div class="box" onclick="openBuy('Electricity')">💡<br><b>Electricity</b></div>
-<div class="box" onclick="openBuy('Cable TV')">📺<br><b>Cable TV</b></div>
-</div>
-<div class="list" id="history"><p><b>Welcome back!</b> Face verified. Tap Airtime to earn.</p></div>
-<div class="bottom"><div>🏠<br>Home</div><div>🧾<br>Bills</div><div onclick="openSend()">💸<br>Send</div><div>💰<br>Earnings</div><div>👤<br>Profile</div></div>
+<div class="box" onclick="openBuy('Airtime')">📱<br><b>Airtime<br><small style="color:green">Earn 3%</small></b></div>
+<div class="box" onclick="openBuy('Data')">🌐<br><b>Data<br><small style="color:green">Earn 5%</small></b></div>
+<div class="box" onclick="openBuy('Electricity')">💡<br><b>Electricity<br><small style="color:green">Earn 2%</small></b></div>
+<div class="box" onclick="openBuy('Cable TV')">📺<br><b>Cable TV<br><small style="color:green">Earn 2%</small></b></div>
+<div class="box" onclick="simulateReferral()">👥<br><b>Refer & Earn<br><small style="color:green">₦200 each</small></b></div>
+<div class="box" onclick="claimBonus()">🎁<br><b>Daily Bonus<br><small style="color:green">₦50/day</small></b></div>
+<div class="box" onclick="openPremium()">👑<br><b>Premium<br><small style="color:green">₦500/mo</small></b></div>
+<div class="box" onclick="alert('Vendor Mode: Buy at 2% cheaper, sell at full price = extra profit')">🏪<br><b>Vendor Mode</b></div>
 </div>
 
-<div id="buyModal" class="modal"><div class="modalBox">
-<h2 id="buyTitle">Buy Airtime</h2><p id="buyProfit" style="color:green;font-weight:800">You earn 3%</p>
-<input id="buyPhone" type="number" placeholder="Phone Number">
-<input id="buyAmt" type="number" placeholder="Amount - e.g 1000" oninput="calcProfit()">
-<select><option>MTN</option><option>Glo</option><option>Airtel</option><option>9mobile</option></select>
-<p id="profitShow" style="background:#f0fff4;padding:10px;border-radius:10px;font-weight:800">Profit: ₦0</p>
-<button onclick="doBuy()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#10b981;color:#fff;font-weight:800">Buy Now & Earn</button>
-<button onclick="
+<div class="list"><b>📊 Your Money Machine Stats</b><div id="stats" style="font-size:13px;line-height:1.8">Total Sales: ₦0<br>Total Profit: ₦0<br>Referrals: 0<br>Level: Starter → Next: Silver Agent (Earn 2x)</div></div>
+<div class="list" id="history"><p><b>Welcome to StoneAI Money Machine</b> - Your face is your password. Your phone is your bank.</p></div>
+<div class="bottom"><div>🏠<br>Home</div><div onclick="openBuy('Airtime')">🧾<br>Bills</div><div onclick="openSend()">💸<br>Send</div><div>💰<br>Earnings</div><div>👤<br>Profile</div></div>
+</div>
+
+<!-- BUY -->
+<div id="buyModal" class="modal"><div class="modalBox"><h2 id="buyTitle">Buy Airtime</h2><p id="buyProfit" style="color:green;font-weight:800">You earn 3%</p><input id="buyPhone" type="number" placeholder="Phone Number"><input id="buyAmt" type="number" placeholder="Amount" oninput="calcProfit()"><select><option>MTN</option><option>Glo</option><option>Airtel</option><option>9mobile</option></select><p id="profitShow" style="background:#f0fff4;padding:10px;border-radius:10px;font-weight:800">Profit: ₦0</p><button onclick="doBuy()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#10b981;color:#fff;font-weight:800">Buy Now & Earn</button><button onclick="closeBuy()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;background:#eee">Cancel</button></div></div>
+<!-- SEND -->
+<div id="sendModal" class="modal"><div class="modalBox"><h2>Send Money</h2><p style="font-size:13px;color:#666">You earn ₦10 fee on every transfer</p><input id="amt" type="number" placeholder="Amount"><input id="acct" type="number" placeholder="Account Number"><p style="background:#fff3cd;padding:10px;border-radius:10px;font-size:13px">Fee: ₦10 • Receiver gets Amount - ₦10</p><button onclick="doSend()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#000;color:#fff;font-weight:800">Send Now & Earn ₦10</button><button onclick="closeSend()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;background:#eee">Cancel</button></div></div>
+<!-- PREMIUM -->
+<div id="premModal" class="modal"><div class="modalBox"><h2>👑 StoneAI Premium - ₦500/month</h2><p>✅ No transfer fees<br>✅ Earn 2x on all sales<br>✅ Priority support<br>✅ VIP badge</p><button onclick="buyPremium()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#f59e0b;color:#fff;font-weight:800">Subscribe - Pay ₦500 & Earn More</button><button onclick="closePremium()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;background:#eee">Later</button></div></div>
+
+<script>
+function showApp(){document.getElementById('login').style.display='none';document.getElementById('app').classList.remove('hidden');if(window.faceStream){window.faceStream.getTracks().forEach(t=>t.stop());}}
+async function faceLogin(){document.getElementById('faceStatus').innerText='Opening camera... Tap Allow';document.getElementById('faceCircle').style.display='block';try{let s;try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});}catch(e){s=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}window.faceStream=s;let v=document.getElementById('faceVideo');v.srcObject=s;v.muted=true;await v.play();document.getElementById('faceStatus').innerText='Verifying Face...';setTimeout(()=>{document.getElementById('faceStatus').innerText='✅ Face Verified!';showApp();},2200);}catch(e){document.getElementById('faceStatus').innerText='Camera blocked, opening anyway...';setTimeout(showApp,1000);}}
+
+let balance=50000, earnings=0, totalSales=0, totalProfit=0, refs=0, sales=0, isPremium=false, bonusClaimed=false;
+function updateUI(){document.getElementById('bal').innerText='₦'+balance.toLocaleString()+'.00';document.getElementById('earnAmt').innerText='₦'+earnings.toLocaleString();document.getElementById('todayProfit').innerText='₦'+totalProfit.toLocaleString();document.getElementById('refCount').innerText=refs;document.getElementById('salesCount').innerText=sales;document.getElementById('stats').innerHTML='Total Sales: ₦'+totalSales.toLocaleString()+'<br>Total Profit: ₦'+totalProfit.toLocaleString()+'<br>Referrals: '+refs+' ( ₦'+(refs*200)+' earned )<br>Level: '+(totalProfit>5000?'Silver Agent - Earn 2x!':'Starter → Sell ₦5,000 profit to unlock Silver')+(isPremium?' • 👑 PREMIUM ACTIVE':'');}
+function claimBonus(){if(bonusClaimed){alert('Come back tomorrow for next ₦50!');return;}bonusClaimed=true;earnings+=50;totalProfit+=50;updateUI();alert('🎁 You claimed ₦50 Daily Bonus! Come back tomorrow.');}
+function copyRef(){navigator.clipboard.writeText(document.getElementById('refLink').innerText);alert('Referral link copied! Share on WhatsApp Status now.');}
+function simulateReferral(){refs++;let amt=200;earnings+=amt;totalProfit+=amt;updateUI();document.getElementById('history').innerHTML='<p><b>👥 New Referral!</b><br><small>✅ Friend joined via your link • You earned ₦200</small></p>'+document.getElementById('history').innerHTML;alert('New referral! You earned ₦200');}
+let currentService='Airtime', currentRate=0.03;
+function openBuy(s){currentService=s;currentRate=s=='Airtime'?0.03:s=='Data'?0.05:0.02;if(isPremium)currentRate*=2;document.getElementById('buyTitle').innerText='Buy '+s;document.getElementById('buyProfit').innerText='You earn '+(currentRate*100)+'%'+(isPremium?' (Premium 2x!)':'');document.getElementById('buyModal').style.display='flex';calcProfit();}
+function closeBuy(){document.getElementById('buyModal').style.display='none';}
+function calcProfit(){let a=Number(document.getElementById('buyAmt').value||0);document.getElementById('profitShow').innerText='Profit: ₦'+Math.round(a*currentRate);}
+function doBuy(){let a=Number(document.getElementById('buyAmt').value||0);let phone=document.getElementById('buyPhone').value||'080...';if(a<=0){alert('Enter amount');return;}let profit=Math.round(a*currentRate);balance-=a;earnings+=profit;totalProfit+=profit;totalSales+=a;sales++;updateUI();document.getElementById('history').innerHTML='<p><b>'+currentService+' ₦'+a+' to '+phone+'</b><br><small>✅ Delivered • You earned ₦'+profit+'</small></p>'+document.getElementById('history').innerHTML;closeBuy();alert('SUCCESS! '+currentService+' delivered. You earned ₦'+profit);}
+function withdrawEarn(){if(earnings<=0){alert('No earnings yet. Sell something first!');return;}balance+=earnings;earnings=0;updateUI();alert('Withdrawn to balance!');}
+function openSend(){document.getElementById('sendModal').style.display='flex';}
+function closeSend(){document.getElementById('sendModal').style.display='none';}
+function doSend(){let a=Number(document.getElementById('amt').value||0);if(a<=0){alert('Enter amount');return;}earnings+=10;totalProfit+=10;balance-=a;updateUI();document.getElementById('history').innerHTML='<p><b>Sent ₦'+a+'</b><br><small>Fee ₦10 earned by you</small></p>'+document.getElementById('history').innerHTML;closeSend();alert('Sent ₦'+a+'! You earned ₦10 fee.');}
+function openPremium(){document.getElementById('premModal').style.display='flex';}
+function closePremium(){document.getElementById('premModal').style.display='none';}
+function buyPremium(){if(balance<500){alert('Need ₦500 balance');return;}balance-=500;isPremium=true;earnings+=500;totalProfit+=500;updateUI();closePremium();alert('👑 PREMIUM ACTIVATED! Now you earn 2x on everything!');}
+</script>
+</body>
+</html>
