@@ -119,6 +119,11 @@ let balance=50000; let earnings=0; let currentService='Airtime'; let currentRate
 
 </div>
 </div>
+  function loginPin(){
+  var p = document.getElementById('pin').value.trim();
+  if(p == '1234'){ showApp(); }
+  else { alert('PIN is 1234. You typed: ' + p); }
+}
   function showApp(){document.getElementById('login').style.display='none';document.getElementById('app').classList.remove('hidden');}
 function openSend(){document.getElementById('sendModal').style.display='flex';document.getElementById('sendForm').style.display='block';document.getElementById('irisBox').style.display='none';}
 function closeSend(){document.getElementById('sendModal').style.display='none';if(window.irisStream){window.irisStream.getTracks().forEach(t=>t.stop());}}
