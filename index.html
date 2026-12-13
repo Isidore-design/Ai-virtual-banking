@@ -2,16 +2,10 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StoneAI Bank - Make Money</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f7;padding-bottom:90px}!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StoneAI Bank - Make Money</title>
+<title>StoneAI Bank</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f7;padding-bottom:90px}
-.top{background:#fff;padding:15px;display:flex;justify-content:space-between;align-items:center}
+.top{background:#fff;padding:15px;display:flex;justify-content:space-between}
 .logo{font-weight:900;font-size:22px}
 .hero{background:linear-gradient(135deg,#0f0c29,#00c6ff);color:#fff;margin:15px;padding:20px;border-radius:18px}
 .earn{background:#000;color:#fff;margin:0 15px;padding:15px;border-radius:18px;display:flex;justify-content:space-between;align-items:center}
@@ -21,340 +15,58 @@
 .g{background:#10b981}.p{background:#8b5cf6}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;padding:0 15px}
 .box{background:#fff;padding:15px 5px;text-align:center;border-radius:15px;cursor:pointer}
-.box b{font-size:11px}
 .list{background:#fff;margin:15px;padding:10px 15px;border-radius:15px}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #ddd}
-.bottom div{text-align:center;font-size:12px;font-weight:800;color:#888;cursor:pointer}
-.bottom div b{display:block;font-size:20px}
-#login{position:fixed;inset:0;background:linear-gradient(180deg,#0f0c29,#00c6ff);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px}
-.loginBox{background:#fff;width:100%;max-width:360px;border-radius:20px;padding:22px;text-align:center}
-.faceBtn{width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;font-weight:800;font-size:15px;cursor:pointer;color:#fff}
-.b1{background:#000}.b2{background:#00c6ff}
-.loginBox input{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:10px;text-align:center}
-.hidden{display:none!important}
+.bottom div{text-align:center;font-size:12px;font-weight:800;color:#888}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;display:none;align-items:center;justify-content:center;padding:15px}
 .modalBox{background:#fff;width:100%;max-width:380px;border-radius:20px;padding:20px}
 .modalBox input,.modalBox select{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:10px}
-@keyframes scan{0%{top:10px}50%{top:190px}100%{top:10px}}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
 
+<!-- FACE LOGIN ONLY -->
 <div id="login" style="position:fixed;inset:0;background:linear-gradient(180deg,#0f0c29,#00c6ff);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px">
 <div style="background:#fff;width:100%;max-width:360px;border-radius:20px;padding:22px;text-align:center">
-<div style="font-size:40px">👁️</div>
-<h1>StoneAI</h1>
-<p>Secure Iris Banking<br>Login with Face / PIN</p>
+<div style="font-size:60px">👁️</div>
+<h1 style="margin:5px 0">StoneAI</h1>
+<p style="color:#666">Face Login Only<br>Tap below to scan your face</p>
 
-<button onclick="showApp()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;font-weight:800;font-size:15px;cursor:pointer;color:#fff;background:#000">😀 Login with Face ID</button>
+<!-- Camera preview circle -->
+<div id="faceCircle" style="width:180px;height:180px;border-radius:50%;border:4px solid #00c6ff;overflow:hidden;margin:10px auto;background:#000;display:none">
+<video id="faceVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
+</div>
+<p id="faceStatus" style="font-weight:800;color:#00c6ff"></p>
 
-<button onclick="showApp()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;font-weight:800;font-size:15px;cursor:pointer;color:#fff;background:#00c6ff">📷 Login with Camera</button>
-
-<input id="pin" type="password" placeholder="PIN - try 1234" style="width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:10px;text-align:center">
-
-<button id="pinBtn" onclick="loginPin()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;font-weight:800;background:#eee">Login with PIN</button>
-
-<button onclick="showApp()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:5px;font-weight:800;background:#ffcc00">⚡ Tap Here If PIN Not Working</button>
-
+<button id="faceBtn" onclick="faceLogin()" style="width:100%;padding:16px;border:0;border-radius:12px;font-weight:800;font-size:16px;color:#fff;background:#000;cursor:pointer">😀 Login with Face ID</button>
 </div>
 </div>
+
+<!-- APP -->
 <div id="app" class="hidden">
-<div class="top"><div class="logo">StoneAI 👁️</div><div onclick="location.reload()" style="cursor:pointer">Logout</div></div>
-<div class="hero"><small>Balance • Iris Protected</small><h1 id="bal">₦50,000.00</h1><p>Send with Iris Only</p></div>
+<div class="top"><div class="logo">StoneAI 👁️</div><div onclick="location.reload()">Logout</div></div>
+<div class="hero"><small>Balance</small><h1 id="bal">₦50,000.00</h1><p>Face Verified ✅</p></div>
 
-<!-- MONEY FEATURE: EARNINGS -->
-<div class="earn"><div><small>💰 MY EARNINGS (Commission)</small><br><b id="earnAmt">₦0</b><br><small id="earnInfo">Sell airtime/data to earn</small></div><button onclick="withdrawEarn()" style="background:#00ff88;border:0;padding:10px 14px;border-radius:10px;font-weight:800">Withdraw</button></div>
+<div class="earn"><div><small>💰 MY EARNINGS</small><br><b id="earnAmt">₦0</b><br><small id="earnInfo">Sell airtime/data to earn</small></div><button onclick="withdrawEarn()" style="background:#00ff88;border:0;padding:10px 14px;border-radius:10px;font-weight:800">Withdraw</button></div>
 
 <div class="btns"><button class="g" onclick="openSend()">Send Money</button><button class="p" onclick="openBuy('Airtime')">Buy Airtime</button></div>
 <div style="padding:0 15px"><b>Make Money Services</b></div>
 <div class="grid">
-<div class="box" onclick="openBuy('Airtime')">📱<br><b>Airtime<br><small style="color:green">Earn 3%</small></b></div>
-<div class="box" onclick="openBuy('Data')">🌐<br><b>Data<br><small style="color:green">Earn 5%</small></b></div>
-<div class="box" onclick="openBuy('Electricity')">💡<br><b>Electricity<br><small style="color:green">Earn 2%</small></b></div>
-<div class="box" onclick="openBuy('Cable TV')">📺<br><b>Cable TV<br><small style="color:green">Earn 2%</small></b></div>
-<div class="box" onclick="openSend()">💸<br><b>Send</b></div>
-<div class="box" onclick="alert('Share your StoneAI link to earn!')">🔗<br><b>Refer & Earn</b></div>
-<div class="box" onclick="alert('Vendor Mode: Buy at cheap price, sell at normal price')">🏪<br><b>Vendor Mode</b></div>
-<div class="box" onclick="alert('AI Help')">🤖<br><b>AI Help</b></div>
+<div class="box" onclick="openBuy('Airtime')">📱<br><b>Airtime</b></div>
+<div class="box" onclick="openBuy('Data')">🌐<br><b>Data</b></div>
+<div class="box" onclick="openBuy('Electricity')">💡<br><b>Electricity</b></div>
+<div class="box" onclick="openBuy('Cable TV')">📺<br><b>Cable TV</b></div>
 </div>
-<div class="list" id="history"><p><b>Welcome to StoneAI Money</b> - Sell Airtime/Data and earn commission instantly</p></div>
-<div class="bottom"><div><b>🏠</b>Home</div><div><b>🧾</b>Bills</div><div onclick="openSend()"><b>💸</b>Send</div><div><b>💰</b>Earnings</div><div><b>👤</b>Profile</div></div>
+<div class="list" id="history"><p><b>Welcome back!</b> Face verified. Tap Airtime to earn.</p></div>
+<div class="bottom"><div>🏠<br>Home</div><div>🧾<br>Bills</div><div onclick="openSend()">💸<br>Send</div><div>💰<br>Earnings</div><div>👤<br>Profile</div></div>
 </div>
 
-<!-- SEND + IRIS -->
-<div id="sendModal" class="modal"><div class="modalBox">
-<div id="sendForm"><h2 style="margin:0">Send Money</h2><p style="color:#666;font-size:13px">Iris Verification Required</p><input id="amt" type="number" placeholder="Amount - e.g 5000"><select id="bank"><option>Access Bank</option><option>GTBank</option><option>FirstBank</option><option>OPay</option><option>Moniepoint</option><option>UBA</option></select><input id="acct" type="number" placeholder="Account Number - 10 digits"><button onclick="startIris()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:12px;font-weight:800;color:#fff;background:#000">Continue → Verify Iris</button><button onclick="closeSend()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;background:#eee">Cancel</button></div>
-<div id="irisBox" style="display:none;text-align:center"><h2 style="margin:0">👁️ Iris Scan</h2><p style="font-size:13px;color:#666">Place your RIGHT EYE in the circle.<br>Look straight. Don't move.</p><div style="width:220px;height:220px;border-radius:50%;border:4px solid #00c6ff;overflow:hidden;margin:10px auto;position:relative;background:#000"><video id="irisVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;left:0;right:0;height:3px;background:#00ff88;top:10px;animation:scan 1.5s infinite"></div></div><p id="irisStatus" style="font-weight:800;color:#00c6ff">Waiting...</p><button onclick="retryCamera()" style="width:100%;padding:10px;border:0;border-radius:10px;background:#000;color:#fff;margin-top:5px">🔄 Retry Camera If Black</button><button onclick="switchCamera()" style="width:100%;padding:10px;border:0;border-radius:10px;background:#eee;margin-top:5px">🔄 Switch Camera</button><button id="irisBtn" onclick="verifyIris()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#00c6ff;color:#fff;font-weight:800;margin-top:10px">Scan My Iris Now</button><button onclick="closeSend()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;background:#eee">Cancel Transfer</button></div>
-</div></div>
-
-<!-- BUY / MONEY MODAL -->
 <div id="buyModal" class="modal"><div class="modalBox">
-<h2 id="buyTitle" style="margin:0">Buy Airtime</h2>
-<p id="buyProfit" style="color:green;font-weight:800;font-size:13px">You earn 3% on this sale</p>
-<input id="buyPhone" type="number" placeholder="Phone Number - 080...">
+<h2 id="buyTitle">Buy Airtime</h2><p id="buyProfit" style="color:green;font-weight:800">You earn 3%</p>
+<input id="buyPhone" type="number" placeholder="Phone Number">
 <input id="buyAmt" type="number" placeholder="Amount - e.g 1000" oninput="calcProfit()">
-<select id="buyNetwork"><option>MTN</option><option>Glo</option><option>Airtel</option><option>9mobile</option></select>
+<select><option>MTN</option><option>Glo</option><option>Airtel</option><option>9mobile</option></select>
 <p id="profitShow" style="background:#f0fff4;padding:10px;border-radius:10px;font-weight:800">Profit: ₦0</p>
 <button onclick="doBuy()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#10b981;color:#fff;font-weight:800">Buy Now & Earn</button>
-<button onclick="closeBuy()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;background:#eee">Cancel</button>
-</div></div>
-
-<script>
-let balance=50000; let earnings=0; let currentService='Airtime'; let currentRate=0.03;
-<div id="login" style="position:fixed;inset:0;background:linear-gradient(180deg,#0f0c29,#00c6ff);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px">
-<div style="background:#fff;width:100%;max-width:360px;border-radius:20px;padding:22px;text-align:center">
-<div style="font-size:40px">👁️</div>
-<h1>StoneAI</h1>
-<p>Secure Iris Banking<br>Login with Face / PIN</p>
-
-<button onclick="showApp()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;font-weight:800;font-size:15px;cursor:pointer;color:#fff;background:#000">😀 Login with Face ID</button>
-
-<button onclick="showApp()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;font-weight:800;font-size:15px;cursor:pointer;color:#fff;background:#00c6ff">📷 Login with Camera</button>
-
-<input id="pin" type="password" placeholder="PIN - try 1234" style="width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:10px;text-align:center">
-
-<button id="pinBtn" onclick="loginPin()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;font-weight:800;background:#eee">Login with PIN</button>
-
-<button onclick="showApp()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:5px;font-weight:800;background:#ffcc00">⚡ Tap Here If PIN Not Working</button>
-
-</div>
-</div>
-  function loginPin(){
-  var p = document.getElementById('pin').value.trim();
-  if(p == '1234'){ showApp(); }
-  else { alert('PIN is 1234. You typed: ' + p); }
-}
-  function showApp(){document.getElementById('login').style.display='none';document.getElementById('app').classList.remove('hidden');}
-function openSend(){document.getElementById('sendModal').style.display='flex';document.getElementById('sendForm').style.display='block';document.getElementById('irisBox').style.display='none';}
-function closeSend(){document.getElementById('sendModal').style.display='none';if(window.irisStream){window.irisStream.getTracks().forEach(t=>t.stop());}}
-
-// MONEY FEATURES
-function openBuy(service){
-  currentService=service;
-  currentRate = service=='Airtime'?0.03 : service=='Data'?0.05 : 0.02;
-  document.getElementById('buyTitle').innerText='Buy '+service;
-  document.getElementById('buyProfit').innerText='You earn '+(currentRate*100)+'% on this sale';
-  document.getElementById('buyModal').style.display='flex';
-  calcProfit();
-}
-function closeBuy(){document.getElementById('buyModal').style.display='none';}
-function calcProfit(){
-  let a=Number(document.getElementById('buyAmt').value||0);
-  document.getElementById('profitShow').innerText='Profit: ₦'+Math.round(a*currentRate)+' | You pay: ₦'+a;
-}
-function doBuy(){
-  let a=Number(document.getElementById('buyAmt').value||0);
-  let phone=document.getElementById('buyPhone').value||'080...';
-  if(a<=0){alert('Enter amount');return;}
-  if(a>balance){alert('Insufficient balance');return;}
-  let profit=Math.round(a*currentRate);
-  balance-=a; earnings+=profit;
-  document.getElementById('bal').innerText='₦'+balance.toLocaleString()+'.00';
-  document.getElementById('earnAmt').innerText='₦'+earnings.toLocaleString();
-  document.getElementById('earnInfo').innerText='Last sale: '+currentService+' ₦'+a+' = Profit ₦'+profit;
-  document.getElementById('history').innerHTML='<p><b>'+currentService+' ₦'+a+' to '+phone+'</b><br><small>✅ Delivered • You earned ₦'+profit+'</small></p>'+document.getElementById('history').innerHTML;
-  closeBuy();
-  alert('SUCCESS! '+currentService+' sent to '+phone+'\nYou earned ₦'+profit+' commission!');
-}
-function withdrawEarn(){
-  if(earnings<=0){alert('No earnings yet. Sell airtime/data first!');return;}
-  alert('Withdrawn ₦'+earnings+' to your balance!');
-  balance+=earnings; earnings=0;
-  document.getElementById('bal').innerText='₦'+balance.toLocaleString()+'.00';
-  document.getElementById('earnAmt').innerText='₦0';
-}
-
-// IRIS
-let useFront=true;
-async function startIris(){
-  document.getElementById('sendForm').style.display='none';
-  document.getElementById('irisBox').style.display='block';
-  let status=document.getElementById('irisStatus');
-  status.innerText='Opening Iris Camera... Tap Allow';
-  if(window.irisStream){window.irisStream.getTracks().forEach(t=>t.stop());}
-  try{
-    try{window.irisStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});}
-    catch(e){window.irisStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
-    let v=document.getElementById('irisVideo');
-    v.srcObject=window.irisStream;v.muted=true;v.setAttribute('playsinline',true);await v.play();
-    setTimeout(()=>{if(v.videoWidth===0){status.innerText='Camera approved but black - Tap RETRY below';}else{status.innerText='Camera Ready! Tap Scan My Iris Now';}},1000);
-  }catch(e){status.innerText='Camera blocked: '+e.message;alert('Allow camera: Chrome > Lock icon > Camera > Allow');}
-}
-function retryCamera(){startIris();}
-async function switchCamera(){
-  useFront=!useFront;
-  if(window.irisStream){window.irisStream.getTracks().forEach(t=>t.stop());}
-  try{window.irisStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:useFront?'user':'environment'},audio:false});
-  let v=document.getElementById('irisVideo');v.srcObject=window.irisStream;await v.play();
-  document.getElementById('irisStatus').innerText='Switched Camera - Do you see yourself now?';}
-  catch(e){alert('Switch failed: '+e.message)}
-}
-function verifyIris(){
-  document.getElementById('irisStatus').innerText='Scanning Iris... Hold Still...';
-  document.getElementById('irisBtn').innerText='Scanning...';
-  setTimeout(function(){
-    let amt=document.getElementById('amt').value||'5000';
-    let bank=document.getElementById('bank').value;
-    let acct=document.getElementById('acct').value||'1234567890';
-    document.getElementById('irisStatus').innerText='✅ IRIS MATCHED! Transfer Approved';
-    if(window.irisStream){window.irisStream.getTracks().forEach(t=>t.stop());}
-    setTimeout(function(){closeSend();document.getElementById('history').innerHTML='<p><b>Sent ₦'+amt+' to '+bank+' - '+acct+'</b><br><small>✅ Verified with True Iris Scan</small></p>'+document.getElementById('history').innerHTML;alert('SUCCESS! ₦'+amt+' sent to '+bank+' '+acct);document.getElementById('irisBtn').innerText='Scan My Iris Now';},800);
-  },2500);
-}
-</script>
-</body>
-</html>
-.top{background:#fff;padding:15px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-weight:900;font-size:22px}
-.hero{background:linear-gradient(135deg,#0f0c29,#00c6ff);color:#fff;margin:15px;padding:20px;border-radius:18px}
-.earn{background:#000;color:#fff;margin:0 15px;padding:15px;border-radius:18px;display:flex;justify-content:space-between;align-items:center}
-.earn b{color:#00ff88;font-size:20px}
-.btns{display:flex;gap:10px;padding:15px}
-.btns button{flex:1;padding:14px;border:0;border-radius:12px;color:#fff;font-weight:800}
-.g{background:#10b981}.p{background:#8b5cf6}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;padding:0 15px}
-.box{background:#fff;padding:15px 5px;text-align:center;border-radius:15px;cursor:pointer}
-.box b{font-size:11px}
-.list{background:#fff;margin:15px;padding:10px 15px;border-radius:15px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #ddd}
-.bottom div{text-align:center;font-size:12px;font-weight:800;color:#888;cursor:pointer}
-.bottom div b{display:block;font-size:20px}
-#login{position:fixed;inset:0;background:linear-gradient(180deg,#0f0c29,#00c6ff);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px}
-.loginBox{background:#fff;width:100%;max-width:360px;border-radius:20px;padding:22px;text-align:center}
-.faceBtn{width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;font-weight:800;font-size:15px;cursor:pointer;color:#fff}
-.b1{background:#000}.b2{background:#00c6ff}
-.loginBox input{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:10px;text-align:center}
-.hidden{display:none!important}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;display:none;align-items:center;justify-content:center;padding:15px}
-.modalBox{background:#fff;width:100%;max-width:380px;border-radius:20px;padding:20px}
-.modalBox input,.modalBox select{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:10px}
-@keyframes scan{0%{top:10px}50%{top:190px}100%{top:10px}}
-</style>
-</head>
-<body>
-
-<div id="login"><div class="loginBox"><div style="font-size:40px">👁️</div><h1>StoneAI</h1><p>Secure Iris Banking<br>Login with Face / PIN</p><button class="faceBtn b1" onclick="showApp()">😀 Login with Face ID</button><button class="faceBtn b2" onclick="showApp()">📷 Login with Camera</button><input id="pin" type="password" placeholder="PIN - try 1234"><button class="faceBtn" style="background:#eee;color:#000" onclick="if(document.getElementById('pin').value=='1234')showApp();else alert('Try 1234')">Login with PIN</button></div></div>
-
-<div id="app" class="hidden">
-<div class="top"><div class="logo">StoneAI 👁️</div><div onclick="location.reload()" style="cursor:pointer">Logout</div></div>
-<div class="hero"><small>Balance • Iris Protected</small><h1 id="bal">₦50,000.00</h1><p>Send with Iris Only</p></div>
-
-<!-- MONEY FEATURE: EARNINGS -->
-<div class="earn"><div><small>💰 MY EARNINGS (Commission)</small><br><b id="earnAmt">₦0</b><br><small id="earnInfo">Sell airtime/data to earn</small></div><button onclick="withdrawEarn()" style="background:#00ff88;border:0;padding:10px 14px;border-radius:10px;font-weight:800">Withdraw</button></div>
-
-<div class="btns"><button class="g" onclick="openSend()">Send Money</button><button class="p" onclick="openBuy('Airtime')">Buy Airtime</button></div>
-<div style="padding:0 15px"><b>Make Money Services</b></div>
-<div class="grid">
-<div class="box" onclick="openBuy('Airtime')">📱<br><b>Airtime<br><small style="color:green">Earn 3%</small></b></div>
-<div class="box" onclick="openBuy('Data')">🌐<br><b>Data<br><small style="color:green">Earn 5%</small></b></div>
-<div class="box" onclick="openBuy('Electricity')">💡<br><b>Electricity<br><small style="color:green">Earn 2%</small></b></div>
-<div class="box" onclick="openBuy('Cable TV')">📺<br><b>Cable TV<br><small style="color:green">Earn 2%</small></b></div>
-<div class="box" onclick="openSend()">💸<br><b>Send</b></div>
-<div class="box" onclick="alert('Share your StoneAI link to earn!')">🔗<br><b>Refer & Earn</b></div>
-<div class="box" onclick="alert('Vendor Mode: Buy at cheap price, sell at normal price')">🏪<br><b>Vendor Mode</b></div>
-<div class="box" onclick="alert('AI Help')">🤖<br><b>AI Help</b></div>
-</div>
-<div class="list" id="history"><p><b>Welcome to StoneAI Money</b> - Sell Airtime/Data and earn commission instantly</p></div>
-<div class="bottom"><div><b>🏠</b>Home</div><div><b>🧾</b>Bills</div><div onclick="openSend()"><b>💸</b>Send</div><div><b>💰</b>Earnings</div><div><b>👤</b>Profile</div></div>
-</div>
-
-<!-- SEND + IRIS -->
-<div id="sendModal" class="modal"><div class="modalBox">
-<div id="sendForm"><h2 style="margin:0">Send Money</h2><p style="color:#666;font-size:13px">Iris Verification Required</p><input id="amt" type="number" placeholder="Amount - e.g 5000"><select id="bank"><option>Access Bank</option><option>GTBank</option><option>FirstBank</option><option>OPay</option><option>Moniepoint</option><option>UBA</option></select><input id="acct" type="number" placeholder="Account Number - 10 digits"><button onclick="startIris()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:12px;font-weight:800;color:#fff;background:#000">Continue → Verify Iris</button><button onclick="closeSend()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;background:#eee">Cancel</button></div>
-<div id="irisBox" style="display:none;text-align:center"><h2 style="margin:0">👁️ Iris Scan</h2><p style="font-size:13px;color:#666">Place your RIGHT EYE in the circle.<br>Look straight. Don't move.</p><div style="width:220px;height:220px;border-radius:50%;border:4px solid #00c6ff;overflow:hidden;margin:10px auto;position:relative;background:#000"><video id="irisVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;left:0;right:0;height:3px;background:#00ff88;top:10px;animation:scan 1.5s infinite"></div></div><p id="irisStatus" style="font-weight:800;color:#00c6ff">Waiting...</p><button onclick="retryCamera()" style="width:100%;padding:10px;border:0;border-radius:10px;background:#000;color:#fff;margin-top:5px">🔄 Retry Camera If Black</button><button onclick="switchCamera()" style="width:100%;padding:10px;border:0;border-radius:10px;background:#eee;margin-top:5px">🔄 Switch Camera</button><button id="irisBtn" onclick="verifyIris()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#00c6ff;color:#fff;font-weight:800;margin-top:10px">Scan My Iris Now</button><button onclick="closeSend()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;background:#eee">Cancel Transfer</button></div>
-</div></div>
-
-<!-- BUY / MONEY MODAL -->
-<div id="buyModal" class="modal"><div class="modalBox">
-<h2 id="buyTitle" style="margin:0">Buy Airtime</h2>
-<p id="buyProfit" style="color:green;font-weight:800;font-size:13px">You earn 3% on this sale</p>
-<input id="buyPhone" type="number" placeholder="Phone Number - 080...">
-<input id="buyAmt" type="number" placeholder="Amount - e.g 1000" oninput="calcProfit()">
-<select id="buyNetwork"><option>MTN</option><option>Glo</option><option>Airtel</option><option>9mobile</option></select>
-<p id="profitShow" style="background:#f0fff4;padding:10px;border-radius:10px;font-weight:800">Profit: ₦0</p>
-<button onclick="doBuy()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#10b981;color:#fff;font-weight:800">Buy Now & Earn</button>
-<button onclick="closeBuy()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;background:#eee">Cancel</button>
-</div></div>
-
-<script>
-let balance=50000; let earnings=0; let currentService='Airtime'; let currentRate=0.03;
-function showApp(){document.getElementById('login').style.display='none';document.getElementById('app').classList.remove('hidden');}
-function openSend(){document.getElementById('sendModal').style.display='flex';document.getElementById('sendForm').style.display='block';document.getElementById('irisBox').style.display='none';}
-function closeSend(){document.getElementById('sendModal').style.display='none';if(window.irisStream){window.irisStream.getTracks().forEach(t=>t.stop());}}
-
-// MONEY FEATURES
-function openBuy(service){
-  currentService=service;
-  currentRate = service=='Airtime'?0.03 : service=='Data'?0.05 : 0.02;
-  document.getElementById('buyTitle').innerText='Buy '+service;
-  document.getElementById('buyProfit').innerText='You earn '+(currentRate*100)+'% on this sale';
-  document.getElementById('buyModal').style.display='flex';
-  calcProfit();
-}
-function closeBuy(){document.getElementById('buyModal').style.display='none';}
-function calcProfit(){
-  let a=Number(document.getElementById('buyAmt').value||0);
-  document.getElementById('profitShow').innerText='Profit: ₦'+Math.round(a*currentRate)+' | You pay: ₦'+a;
-}
-function doBuy(){
-  let a=Number(document.getElementById('buyAmt').value||0);
-  let phone=document.getElementById('buyPhone').value||'080...';
-  if(a<=0){alert('Enter amount');return;}
-  if(a>balance){alert('Insufficient balance');return;}
-  let profit=Math.round(a*currentRate);
-  balance-=a; earnings+=profit;
-  document.getElementById('bal').innerText='₦'+balance.toLocaleString()+'.00';
-  document.getElementById('earnAmt').innerText='₦'+earnings.toLocaleString();
-  document.getElementById('earnInfo').innerText='Last sale: '+currentService+' ₦'+a+' = Profit ₦'+profit;
-  document.getElementById('history').innerHTML='<p><b>'+currentService+' ₦'+a+' to '+phone+'</b><br><small>✅ Delivered • You earned ₦'+profit+'</small></p>'+document.getElementById('history').innerHTML;
-  closeBuy();
-  alert('SUCCESS! '+currentService+' sent to '+phone+'\nYou earned ₦'+profit+' commission!');
-}
-function withdrawEarn(){
-  if(earnings<=0){alert('No earnings yet. Sell airtime/data first!');return;}
-  alert('Withdrawn ₦'+earnings+' to your balance!');
-  balance+=earnings; earnings=0;
-  document.getElementById('bal').innerText='₦'+balance.toLocaleString()+'.00';
-  document.getElementById('earnAmt').innerText='₦0';
-}
-
-// IRIS
-let useFront=true;
-async function startIris(){
-  document.getElementById('sendForm').style.display='none';
-  document.getElementById('irisBox').style.display='block';
-  let status=document.getElementById('irisStatus');
-  status.innerText='Opening Iris Camera... Tap Allow';
-  if(window.irisStream){window.irisStream.getTracks().forEach(t=>t.stop());}
-  try{
-    try{window.irisStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});}
-    catch(e){window.irisStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
-    let v=document.getElementById('irisVideo');
-    v.srcObject=window.irisStream;v.muted=true;v.setAttribute('playsinline',true);await v.play();
-    setTimeout(()=>{if(v.videoWidth===0){status.innerText='Camera approved but black - Tap RETRY below';}else{status.innerText='Camera Ready! Tap Scan My Iris Now';}},1000);
-  }catch(e){status.innerText='Camera blocked: '+e.message;alert('Allow camera: Chrome > Lock icon > Camera > Allow');}
-}
-function retryCamera(){startIris();}
-async function switchCamera(){
-  useFront=!useFront;
-  if(window.irisStream){window.irisStream.getTracks().forEach(t=>t.stop());}
-  try{window.irisStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:useFront?'user':'environment'},audio:false});
-  let v=document.getElementById('irisVideo');v.srcObject=window.irisStream;await v.play();
-  document.getElementById('irisStatus').innerText='Switched Camera - Do you see yourself now?';}
-  catch(e){alert('Switch failed: '+e.message)}
-}
-function verifyIris(){
-  document.getElementById('irisStatus').innerText='Scanning Iris... Hold Still...';
-  document.getElementById('irisBtn').innerText='Scanning...';
-  setTimeout(function(){
-    let amt=document.getElementById('amt').value||'5000';
-    let bank=document.getElementById('bank').value;
-    let acct=document.getElementById('acct').value||'1234567890';
-    document.getElementById('irisStatus').innerText='✅ IRIS MATCHED! Transfer Approved';
-    if(window.irisStream){window.irisStream.getTracks().forEach(t=>t.stop());}
-    setTimeout(function(){closeSend();document.getElementById('history').innerHTML='<p><b>Sent ₦'+amt+' to '+bank+' - '+acct+'</b><br><small>✅ Verified with True Iris Scan</small></p>'+document.getElementById('history').innerHTML;alert('SUCCESS! ₦'+amt+' sent to '+bank+' '+acct);document.getElementById('irisBtn').innerText='Scan My Iris Now';},800);
-  },2500);
-}
-</script>
-</body>
-</html>
+<button onclick="
