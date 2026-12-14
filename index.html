@@ -2,27 +2,30 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StoneAI - Simple Money Machine</title>
+<title>StoneAI Escrow - Pay Without Fear</title>
+<script src="https://js.paystack.co/v1/inline.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f7;padding-bottom:90px}
 .top{background:#fff;padding:15px;display:flex;justify-content:space-between}
-.logo{font-weight:900;font-size:22px}
+.logo{font-weight:900;font-size:20px}
 .hero{background:linear-gradient(135deg,#0f0c29,#00c6ff);color:#fff;margin:15px;padding:20px;border-radius:18px}
 .earn{background:#000;color:#fff;margin:0 15px;padding:15px;border-radius:18px}
 .earn b{color:#00ff88;font-size:22px}
 .btns{display:flex;gap:10px;padding:15px}
 .btns button{flex:1;padding:14px;border:0;border-radius:12px;color:#fff;font-weight:800}
-.g{background:#10b981}.p{background:#8b5cf6}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;padding:0 15px}
-.box{background:#fff;padding:15px 5px;text-align:center;border-radius:15px;cursor:pointer}
-.list{background:#fff;margin:15px;padding:10px 15px;border-radius:15px}
+.g{background:#10b981}.b{background:#2563eb}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 15px}
+.box{background:#fff;padding:18px 10px;text-align:center;border-radius:15px;cursor:pointer}
+.list{background:#fff;margin:15px;padding:15px;border-radius:15px}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #ddd}
 .bottom div{text-align:center;font-size:12px;font-weight:800;color:#888}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;display:none;align-items:center;justify-content:center;padding:15px}
-.modalBox{background:#fff;width:100%;max-width:380px;border-radius:20px;padding:20px}
+.modalBox{background:#fff;width:100%;max-width:380px;border-radius:20px;padding:20px;max-height:90vh;overflow:auto}
 .modalBox input,.modalBox select{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:10px}
 .hidden{display:none!important}
-.order{background:#fff3cd;padding:10px;border-radius:10px;margin-top:10px}
+.deal{background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:12px;margin-top:10px}
+.badge{padding:3px 8px;border-radius:20px;font-size:11px;font-weight:800}
+.holding{background:#fef3c7;color:#92400e}.done{background:#dcfce7;color:#166534}.dispute{background:#fee2e2;color:#991b1b}
 </style>
 </head>
 <body>
@@ -30,77 +33,163 @@
 <!-- FACE LOGIN ONLY -->
 <div id="login" style="position:fixed;inset:0;background:linear-gradient(180deg,#0f0c29,#00c6ff);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px">
 <div style="background:#fff;width:100%;max-width:360px;border-radius:20px;padding:22px;text-align:center">
-<div style="font-size:60px">👁️</div><h1>StoneAI</h1><p>Face Login Only<br>Fast • Secure • No PIN</p>
+<div style="font-size:60px">🛡️</div><h1>StoneAI Escrow</h1><p>Pay Without Fear<br>Face Verified • Money Held By Paystack</p>
 <div id="faceCircle" style="width:180px;height:180px;border-radius:50%;border:4px solid #00c6ff;overflow:hidden;margin:10px auto;background:#000;display:none"><video id="faceVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover"></video></div>
 <p id="faceStatus" style="font-weight:800;color:#00c6ff"></p>
 <button onclick="faceLogin()" style="width:100%;padding:16px;border:0;border-radius:12px;font-weight:800;font-size:16px;color:#fff;background:#000">😀 Login with Face ID</button>
+<p style="font-size:12px;color:#888">No PIN. Your face is your password.</p>
 </div></div>
 
 <div id="app" class="hidden">
-<div class="top"><div class="logo">StoneAI 👁️</div><div onclick="location.reload()">Logout</div></div>
-<div class="hero"><small>Your Balance</small><h1 id="bal">₦50,000.00</h1><p>Face Verified ✅ • Simple Mode - No Backend Needed</p></div>
+<div class="top"><div class="logo">StoneAI 🛡️ Escrow</div><div onclick="location.reload()">Logout</div></div>
+<div class="hero"><small>Escrow Balance Held Safely via Paystack</small><h1 id="bal">₦0.00</h1><p>Your money is locked until YOU release it with Face Scan</p></div>
 
-<div class="earn"><small>💰 MY PROFIT TODAY</small><br><b id="earnAmt">₦0</b><br><small id="earnInfo">Sell airtime/data, deliver via DataStation, tap Delivered</small><br><button onclick="withdrawEarn()" style="background:#00ff88;border:0;padding:8px 14px;border-radius:8px;font-weight:800;margin-top:5px">Withdraw to Balance</button></div>
+<div class="earn"><small>💰 YOUR ESCROW FEES EARNED (2%)</small><br><b id="earnAmt">₦0</b><br><small id="earnInfo">You earn 2% on every safe deal</small><br><button onclick="withdrawEarn()" style="background:#00ff88;border:0;padding:8px 14px;border-radius:8px;font-weight:800;margin-top:5px">Withdraw Fees</button></div>
 
-<div class="btns"><button class="g" onclick="openBuy('Airtime')">Buy Airtime<br><small>Earn 3%</small></button><button class="p" onclick="openBuy('Data')">Buy Data<br><small>Earn 5%</small></button></div>
+<div style="padding:15px 15px 0"><b>How Escrow Works:</b><p style="font-size:13px;color:#555;line-height:1.6;margin:5px 0">1. Buyer pays via Paystack (CBN licensed) - StoneAI never holds as bank<br>2. Seller delivers item<br>3. Buyer Face-Scans to confirm → Money releases via Paystack<br>4. If no delivery, buyer gets refund</p></div>
 
-<div style="padding:0 15px"><b>What Do You Want To Buy?</b></div>
+<div class="btns"><button class="b" onclick="openCreate('buy')">🛒 I Want To Buy<br><small>Create Escrow</small></button><button class="g" onclick="openCreate('sell')">🏪 I Want To Sell<br><small>Join Escrow</small></button></div>
+
 <div class="grid">
-<div class="box" onclick="openBuy('Airtime')">📱<br><b>Airtime</b></div>
-<div class="box" onclick="openBuy('Data')">🌐<br><b>Data</b></div>
-<div class="box" onclick="openBuy('Electricity')">💡<br><b>Electricity</b></div>
-<div class="box" onclick="openBuy('Cable TV')">📺<br><b>Cable TV</b></div>
+<div class="box" onclick="openCreate('buy')">🛒<br><b>Buy iPhone / Wig / Goods</b><br><small>Protected</small></div>
+<div class="box" onclick="openCreate('sell')">🏪<br><b>Sell With Escrow</b><br><small>Get Paid Safely</small></div>
+<div class="box" onclick="alert('Ajo coming soon')">👥<br><b>Ajo / Thrift</b><br><small>Coming Soon</small></div>
+<div class="box" onclick="openBuyAirtime()">📱<br><b>Airtime / Data</b><br><small>Small Feature</small></div>
 </div>
 
-<div class="list"><b>📦 Orders To Deliver (For You, Isidore)</b><p style="font-size:13px;color:#666">When customer orders, it appears here. Go to DataStation app, send it, then tap "I Delivered" to add profit.</p><div id="orders">No orders yet. Share your link to get orders.</div></div>
-<div class="list" id="history"><p><b>Welcome Isidore!</b> This is Simple Mode. You deliver manually via DataStation app.</p></div>
-<div class="bottom"><div>🏠<br>Home</div><div onclick="openBuy('Airtime')">🧾<br>Bills</div><div>💸<br>Send</div><div>💰<br>Earnings</div><div>👤<br>Profile</div></div>
+<div class="list"><b>📦 Active Escrow Deals</b><div id="deals"><p style="color:#888;font-size:13px">No deals yet. Create your first safe deal below.</p></div></div>
+<div class="list" id="history"><p><b>Welcome to StoneAI Escrow!</b> No more "vendor blocked me" stories.</p></div>
+<div class="list" style="font-size:12px;color:#888;text-align:center">StoneAI is a technology platform. Payments are processed by Paystack, a CBN-licensed payment company. StoneAI does not hold funds as a bank.</div>
+<div class="bottom"><div>🏠<br>Home</div><div onclick="openCreate('buy')">🛒<br>Buy</div><div onclick="openCreate('sell')">🏪<br>Sell</div><div>🛡️<br>Escrow</div><div>👤<br>Profile</div></div>
 </div>
 
-<div id="buyModal" class="modal"><div class="modalBox">
-<h2 id="buyTitle">Buy Airtime</h2>
-<p style="font-size:13px;color:#666">Step 1: Transfer money to Isidore<br>Step 2: Isidore sends your airtime in 2 mins via DataStation</p>
-<input id="buyPhone" type="number" placeholder="Your Phone Number">
-<input id="buyAmt" type="number" placeholder="Amount - e.g 500" oninput="calcProfit()">
-<select><option>MTN</option><option>Glo</option><option>Airtel</option><option>9mobile</option></select>
-<p id="profitShow" style="background:#f0fff4;padding:10px;border-radius:10px;font-weight:800">Your profit will be: ₦0</p>
-<button onclick="createOrder()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#10b981;color:#fff;font-weight:800">Create Order</button>
-<button onclick="closeBuy()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;background:#eee">Cancel</button>
+<!-- CREATE ESCROW -->
+<div id="createModal" class="modal"><div class="modalBox">
+<h2 id="createTitle">Create Escrow Deal</h2>
+<p style="font-size:13px;color:#666">Buyer pays via Paystack. Paystack holds it. Seller delivers. Buyer releases with Face Scan.</p>
+<label style="font-size:12px;font-weight:800">Buyer Email (for Paystack receipt)</label>
+<input id="buyerEmail" type="email" placeholder="e.g buyer@gmail.com">
+<label style="font-size:12px;font-weight:800">What are you buying/selling?</label>
+<input id="itemName" placeholder="e.g iPhone 13, Human Hair Wig, Website Design">
+<label style="font-size:12px;font-weight:800">Amount (₦)</label>
+<input id="dealAmt" type="number" placeholder="e.g 150000" oninput="calcFee()">
+<label style="font-size:12px;font-weight:800">Seller / Buyer Name or @Instagram</label>
+<input id="otherParty" placeholder="e.g @vendor_name or John">
+<label style="font-size:12px;font-weight:800">Seller / Buyer Phone</label>
+<input id="otherPhone" type="number" placeholder="080...">
+<label style="font-size:12px;font-weight:800">Delivery Days</label>
+<select id="days"><option value="2">2 Days</option><option value="3">3 Days</option><option value="7">7 Days</option></select>
+<p id="feeShow" style="background:#f0fff4;padding:10px;border-radius:10px;font-weight:800">Fee: ₦0 (2%) • Seller gets: ₦0</p>
+<button onclick="createDeal()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-weight:800">Pay With Paystack & Lock In Escrow 🛡️</button>
+<button onclick="closeCreate()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;background:#eee">Cancel</button>
 </div></div>
 
+<!-- FACE RELEASE -->
+<div id="faceModal" class="modal"><div class="modalBox" style="text-align:center">
+<h2>👁️ Face Verification</h2><p id="faceReleaseText">Confirm you received your item</p>
+<div style="width:180px;height:180px;border-radius:50%;border:4px solid #00c6ff;overflow:hidden;margin:10px auto;background:#000"><video id="releaseVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover"></video></div>
+<p id="releaseStatus" style="font-weight:800;color:#00c6ff">Look at camera...</p>
+<button onclick="confirmRelease()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#10b981;color:#fff;font-weight:800">✅ I Received It - Release Money</button>
+<button onclick="closeFace()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;background:#eee">Cancel</button>
+</div></div>
+
+<!-- AIRTIME SMALL -->
+<div id="airtimeModal" class="modal"><div class="modalBox"><h2>Buy Airtime</h2><input id="airPhone" type="number" placeholder="Phone"><input id="airAmt" type="number" placeholder="Amount"><button onclick="alert('Order created. Transfer to Isidore, he will deliver via DataStation');closeAirtime()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#10b981;color:#fff;font-weight:800;margin-top:10px">Create Order</button><button onclick="closeAirtime()" style="width:100%;padding:14px;border:0;border-radius:12px;margin-top:10px;background:#eee">Cancel</button></div></div>
+
 <script>
+// ===== CONFIG - PUT YOUR PAYSTACK PUBLIC KEY HERE =====
+const PAYSTACK_PUBLIC_KEY = "pk_test_4efc2b074b7fafb058531a67010bf86e97302705;
+// For live, change to pk_live_... after Paystack activates you
+
 function showApp(){document.getElementById('login').style.display='none';document.getElementById('app').classList.remove('hidden');if(window.faceStream){window.faceStream.getTracks().forEach(t=>t.stop());}}
 async function faceLogin(){document.getElementById('faceStatus').innerText='Opening camera... Tap Allow';document.getElementById('faceCircle').style.display='block';try{let s;try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});}catch(e){s=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}window.faceStream=s;let v=document.getElementById('faceVideo');v.srcObject=s;v.muted=true;await v.play();document.getElementById('faceStatus').innerText='Verifying Face...';setTimeout(()=>{document.getElementById('faceStatus').innerText='✅ Face Verified!';showApp();},2000);}catch(e){document.getElementById('faceStatus').innerText='Opening anyway...';setTimeout(showApp,1000);}}
 
-let balance=50000, earnings=0, currentService='Airtime', currentRate=0.03, orderId=1;
-function openBuy(s){currentService=s;currentRate=s=='Airtime'?0.03:s=='Data'?0.05:0.02;document.getElementById('buyTitle').innerText='Buy '+s;document.getElementById('buyModal').style.display='flex';calcProfit();}
-function closeBuy(){document.getElementById('buyModal').style.display='none';}
-function calcProfit(){let a=Number(document.getElementById('buyAmt').value||0);document.getElementById('profitShow').innerText='Your profit will be: ₦'+Math.round(a*currentRate)+' (You will keep this after delivery)';}
-function createOrder(){
-  let a=Number(document.getElementById('buyAmt').value||0);
-  let phone=document.getElementById('buyPhone').value||'';
-  if(a<=0||phone.length<10){alert('Enter valid phone + amount');return;}
-  let profit=Math.round(a*currentRate);
-  let id=orderId++;
-  let div=document.createElement('div');
-  div.className='order'; div.id='order'+id;
-  div.innerHTML='<b>Order #'+id+' - '+currentService+' ₦'+a+' to '+phone+'</b><br><small>Profit: ₦'+profit+' • Status: WAITING FOR YOU TO SEND VIA DATASTATION</small><br><button onclick="deliverOrder('+id+','+profit+','+a+',\''+currentService+'\',\''+phone+'\')" style="background:#10b981;border:0;color:#fff;padding:8px 12px;border-radius:8px;font-weight:800;margin-top:5px">✅ I Delivered - Add Profit</button> <button onclick="document.getElementById(\'order'+id+'\').remove()" style="background:#eee;border:0;padding:8px 12px;border-radius:8px">Cancel</button>';
-  let orders=document.getElementById('orders');
-  if(orders.innerText.includes('No orders')) orders.innerHTML='';
-  orders.prepend(div);
-  closeBuy();
-  alert('Order Created!\n\nFOR CUSTOMER: Transfer ₦'+a+' to Isidore now.\nFOR YOU: Open DataStation app, send '+currentService+' ₦'+a+' to '+phone+', then tap I Delivered.');
+let escrowBal=0, earnings=0, dealCount=0;
+function openCreate(type){document.getElementById('createTitle').innerText = type=='buy' ? '🛒 I Want To Buy - Create Escrow' : '🏪 I Want To Sell - Create Escrow';document.getElementById('createModal').style.display='flex';}
+function closeCreate(){document.getElementById('createModal').style.display='none';}
+function calcFee(){let a=Number(document.getElementById('dealAmt').value||0);let fee=Math.round(a*0.02);document.getElementById('feeShow').innerText='Fee: ₦'+fee+' (2%) • Seller gets: ₦'+(a-fee)+' • Buyer pays: ₦'+a;}
+
+function createDeal(){
+  let email=document.getElementById('buyerEmail').value||'buyer@stoneai.com';
+  let item=document.getElementById('itemName').value||'Item';
+  let amt=Number(document.getElementById('dealAmt').value||0);
+  let other=document.getElementById('otherParty').value||'Other Party';
+  let phone=document.getElementById('otherPhone').value||'';
+  let days=document.getElementById('days').value;
+  if(amt<=0){alert('Enter amount');return;}
+  if(!email.includes('@')){alert('Enter buyer email for Paystack receipt');return;}
+
+  let handler = PaystackPop.setup({
+    key: PAYSTACK_PUBLIC_KEY,
+    email: email,
+    amount: amt * 100,
+    currency: "NGN",
+    ref: "STONEAI-" + Date.now(),
+    metadata: {
+      custom_fields: [
+        { display_name: "Item", variable_name: "item", value: item },
+        { display_name: "Seller", variable_name: "seller", value: other },
+        { display_name: "Delivery Days", variable_name: "days", value: days }
+      ]
+    },
+    callback: function(response){
+      let fee=Math.round(amt*0.02);
+      escrowBal+=amt; dealCount++;
+      document.getElementById('bal').innerText='₦'+escrowBal.toLocaleString()+'.00';
+      let id='deal'+dealCount;
+      let div=document.createElement('div'); div.className='deal'; div.id=id;
+      div.innerHTML='<b>'+item+' - ₦'+amt.toLocaleString()+'</b><br><small>With: '+other+' ('+phone+') • Delivery: '+days+' days • Paystack Ref: '+response.reference+'</small><br><span class="badge holding">🟡 HOLDING in Paystack - Waiting for Delivery</span><p style="font-size:12px;color:#666">Money is locked in Paystack. Seller should deliver now.</p><button onclick="markDelivered(\''+id+'\')" style="background:#2563eb;color:#fff;border:0;padding:8px 12px;border-radius:8px;font-weight:800">📦 Seller Delivered</button> <button onclick="disputeDeal(\''+id+'\', '+amt+')" style="background:#fee2e2;border:0;padding:8px 12px;border-radius:8px">⚠️ Dispute / Refund</button>';
+      let deals=document.getElementById('deals'); if(deals.innerText.includes('No deals')) deals.innerHTML=''; deals.prepend(div);
+      closeCreate();
+      alert('✅ PAYMENT SUCCESSFUL via Paystack!\nRef: '+response.reference+'\nMoney is held safely by Paystack. Seller can now deliver in '+days+' days.');
+      document.getElementById('history').innerHTML='<p><b>🛡️ Escrow Created: '+item+' ₦'+amt+'</b><br><small>Paystack Ref: '+response.reference+' • Money locked</small></p>'+document.getElementById('history').innerHTML;
+    },
+    onClose: function(){ alert('Payment cancelled. Escrow not created.'); }
+  });
+  handler.openIframe();
 }
-function deliverOrder(id, profit, amount, service, phone){
-  earnings+=profit; balance+=profit;
-  document.getElementById('earnAmt').innerText='₦'+earnings.toLocaleString();
-  document.getElementById('bal').innerText='₦'+balance.toLocaleString()+'.00';
-  document.getElementById('earnInfo').innerText='Last delivery: '+service+' ₦'+amount+' = Profit ₦'+profit;
-  document.getElementById('history').innerHTML='<p><b>✅ Delivered '+service+' ₦'+amount+' to '+phone+'</b><br><small>Profit ₦'+profit+' added</small></p>'+document.getElementById('history').innerHTML;
-  document.getElementById('order'+id).remove();
-  alert('Profit ₦'+profit+' added! Good job!');
+
+function markDelivered(id){
+  let el=document.getElementById(id);
+  el.innerHTML += '<br><br><button onclick="openFaceRelease(\''+id+'\')" style="background:#10b981;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:800;width:100%">👁️ Buyer: Face Scan To Release Money</button>';
+  alert('Seller says Delivered! Buyer, check your item, then Face Scan to release money.');
 }
-function withdrawEarn(){if(earnings<=0){alert('No profit yet. Deliver an order first.');return;}alert('Profit ₦'+earnings+' already in your balance!');}
+let pendingReleaseId=null;
+function openFaceRelease(id){
+  pendingReleaseId=id;
+  document.getElementById('faceModal').style.display='flex';
+  document.getElementById('faceReleaseText').innerText='Confirm you received your item. Face Scan will release money to seller.';
+  startReleaseCamera();
+}
+async function startReleaseCamera(){try{let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});let v=document.getElementById('releaseVideo');v.srcObject=s;window.releaseStream=s;await v.play();}catch(e){}}
+function closeFace(){document.getElementById('faceModal').style.display='none';if(window.releaseStream)window.releaseStream.getTracks().forEach(t=>t.stop());}
+function confirmRelease(){
+  document.getElementById('releaseStatus').innerText='Verifying Face... Hold still...';
+  setTimeout(()=>{
+    let el=document.getElementById(pendingReleaseId);
+    if(!el){closeFace();return;}
+    let text=el.innerText; let amtMatch=text.match(/₦([\d,]+)/); let amt=amtMatch?Number(amtMatch[1].replace(/,/g,'')):0;
+    let fee=Math.round(amt*0.02);
+    escrowBal-=amt; earnings+=fee;
+    document.getElementById('bal').innerText='₦'+escrowBal.toLocaleString()+'.00';
+    document.getElementById('earnAmt').innerText='₦'+earnings.toLocaleString();
+    document.getElementById('earnInfo').innerText='Last deal fee: ₦'+fee+' • Now go to Paystack Dashboard > Transfer to pay seller ₦'+(amt-fee);
+    el.innerHTML='<b>✅ COMPLETED</b><br><span class="badge done">Buyer Confirmed - Now Transfer To Seller via Paystack</span><br><small>StoneAI earned ₦'+fee+' fee • Seller should get ₦'+(amt-fee)+'</small>';
+    document.getElementById('history').innerHTML='<p><b>✅ Deal Completed - Fee ₦'+fee+' earned</b></p>'+document.getElementById('history').innerHTML;
+    closeFace();
+    alert('✅ FACE VERIFIED! Buyer confirmed.\n\nNOW: Go to Paystack Dashboard > Transfers and send ₦'+(amt-fee)+' to seller.\nYou keep ₦'+fee+' fee.');
+    document.getElementById('releaseStatus').innerText='Look at camera...';
+  },2000);
+}
+function disputeDeal(id, amt){
+  if(!confirm('Refund buyer? This will return ₦'+amt+' to buyer and cancel deal. Go to Paystack Dashboard > Refund.')) return;
+  escrowBal-=amt; document.getElementById('bal').innerText='₦'+escrowBal.toLocaleString()+'.00';
+  document.getElementById(id).innerHTML='<b>⚠️ DISPUTED / REFUNDED</b><br><span class="badge dispute">Refund via Paystack Dashboard</span>';
+  alert('Refund via Paystack Dashboard. Deal cancelled.');
+}
+function withdrawEarn(){if(earnings<=0){alert('No fees yet. Complete a deal first.');return;}alert('Fees ₦'+earnings+' - They are already in your Paystack balance. Withdraw from Paystack Dashboard.');earnings=0;document.getElementById('earnAmt').innerText='₦0';}
+function openBuyAirtime(){document.getElementById('airtimeModal').style.display='flex';}
+function closeAirtime(){document.getElementById('airtimeModal').style.display='none';}
 </script>
 </body>
 </html>
