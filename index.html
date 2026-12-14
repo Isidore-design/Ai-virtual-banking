@@ -91,7 +91,7 @@
 const PAYSTACK_PUBLIC_KEY = "pk_test_4efc2b074b7fafb058531a67010bf86e97302705;
 
 let escrowBal=0, earnings=0, dealCount=0;
-function openCreate(type){document.getElementById('createTitle').innerText = type=='buy' ? '🛒 I Want To Buy - Create Escrow' : '🏪 I Want To Sell - Create Escrow';document.getElementById('createModal').style.display='flex';}
+function openCreate(type){alert('Button clicked!Opening form...');document.getElementById('createTitle').innerText = type=='buy' ? '🛒 I Want To Buy - Create Escrow' : '🏪 I Want To Sell - Create Escrow';document.getElementById('createModal').style.display='flex';}
 function closeCreate(){document.getElementById('createModal').style.display='none';}
 function calcFee(){let a=Number(document.getElementById('dealAmt').value||0);let fee=Math.round(a*0.02);document.getElementById('feeShow').innerText='Fee: ₦'+fee+' (2%) • Seller gets: ₦'+(a-fee)+' • Buyer pays: ₦'+a;}
 
