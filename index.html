@@ -5,34 +5,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>StoneAI Escrow - Secured Till You Confirm</title>
 <style>
-  body{font-family:Arial,sans-serif;background:#0A0F1E;color:#fff;margin:0;text-align:center}
-  .hero{padding:50px 20px}
-  h1{color:#FFD700;font-size:42px;margin:0} .gold{color:#FFD700}
-  .btn{display:inline-block;padding:14px 28px;margin:10px;border-radius:30px;font-weight:bold;text-decoration:none}
-  .btn-gold{background:#FFD700;color:#000} .btn-white{background:#fff;color:#000}
-  .card{background:#111A33;margin:15px;padding:20px;border-radius:14px;border:1px solid #333;text-align:left}
-  .wrap{max-width:600px;margin:auto;padding:0 20px 40px}
+  body{font-family:Arial,sans-serif;background:#0A0F1E;color:#fff;margin:0;padding:0}
+  .page{display:none;max-width:560px;margin:auto;padding:22px}
+  .page.active{display:block}
+  h1{color:#FFD700;text-align:center;margin:0} h2{color:#FFD700;text-align:center}
+  p{text-align:center;color:#ccc}
+  .btn{display:block;width:100%;padding:14px;margin:10px 0;background:#FFD700;border:none;border-radius:10px;font-weight:bold;font-size:16px;cursor:pointer;text-align:center;text-decoration:none;color:#000}
+  .btn-white{background:#fff} .btn-outline{background:transparent;border:1px solid #FFD700;color:#FFD700}
+  .card{background:#111A33;padding:16px;border-radius:12px;border:1px solid #333;margin-bottom:12px;text-align:left}
+  label{display:block;margin-top:14px;color:#FFD700;font-size:14px;text-align:left}
+  input,select{width:100%;padding:12px;margin-top:6px;border-radius:8px;border:none;font-size:16px;box-sizing:border-box}
+  .fee-box{background:#000;padding:14px;border-radius:10px;margin-top:14px;line-height:1.8;text-align:left}
+  .fee-box span{float:right;color:#FFD700;font-weight:bold}
+  .step{display:flex;gap:10px;padding:10px;background:#1A2547;border-radius:10px;margin-bottom:8px;text-align:left}
+  .dot{width:28px;height:28px;background:#FFD700;color:#000;border-radius:50%;text-align:center;line-height:28px;font-weight:bold;flex-shrink:0}
 </style>
 </head>
 <body>
-<div class="hero">
-  <div style="font-size:50px">💎</div>
+
+<!-- PAGE 1: HOME -->
+<div id="home" class="page active">
+  <div style="text-align:center;font-size:50px">💎</div>
   <h1>StoneAI</h1>
-  <h2 style="letter-spacing:4px">ESCROW</h2>
-  <h3 class="gold">Secured Till You Confirm</h3>
-  <p>Stop buying with fear. Stop selling to fake buyers.<br>Your money stays safe until you confirm delivery.</p>
-  <a class="btn btn-gold" href="stoneai.html">Start a Secure Transaction</a>
-  <a class="btn btn-white" href="#how">How It Works</a>
+  <h2 style="letter-spacing:4px;margin:0">ESCROW</h2>
+  <p><b style="color:#FFD700">Secured Till You Confirm</b><br>Stop buying with fear. Stop selling to fake buyers.</p>
+  <button class="btn" onclick="show('transaction')">Start a Secure Transaction</button>
+  <button class="btn btn-white" onclick="show('how')">How It Works</button>
+  <button class="btn btn-outline" onclick="show('admin')">Admin Dashboard (For You Only)</button>
 </div>
-<div class="wrap" id="how">
-  <h2 class="gold">How Escrow Works</h2>
+
+<!-- PAGE 2: HOW IT WORKS -->
+<div id="how" class="page">
+  <h2>How Escrow Works</h2>
   <div class="card"><b>1. Buyer Pays to StoneAI</b><br>Buyer pays price + 5% fee. Money is locked.</div>
   <div class="card"><b>2. Seller Delivers</b><br>Seller delivers with confidence. Payment is already secured.</div>
-  <div class="card"><b>3. Buyer Confirms</b><br>Buyer checks item and clicks Confirm. You have 24 hours.</div>
-  <div class="card"><b>4. Seller Gets Paid</b><br>StoneAI releases money to seller instantly. No stories.</div>
-  <div class="card"><b>🛡️ Buyer Protection:</b> No delivery = Full refund.<br><b>🛡️ Seller Protection:</b> No fake alerts. No chargebacks.</div>
-  <a class="btn btn-gold" href="stoneai.html">Start Now - 5% Fee Only</a>
-  <p style="color:#888;font-size:13px">StoneAI Escrow • Your Money Is Safe With Us</p>
+  <div class="card"><b>3. Buyer Confirms</b><br>Buyer checks item and clicks Confirm. 24 hours to confirm.</div>
+  <div class="card"><b>4. Seller Gets Paid</b><br>StoneAI releases money to seller instantly.</div>
+  <button class="btn" onclick="show('transaction')">Start Now - 5% Fee Only</button>
+  <button class="btn btn-outline" onclick="show('home')">Back to Home</button>
 </div>
+
+<!-- PAGE 3: TRANSACTION -->
+<div id="transaction" class="page">
+  <h1>StoneAI ESCROW</h1>
+  <p>Secured Till You Confirm</p>
+  <label>Seller Name</label><input placeholder="e.g. Chidi Stores">
+  <label>Item Name</label><input placeholder="e.g. iPhone 13">
+  <label>Item Price (₦)</label><input id="price" type="number" placeholder="e.g. 250000" oninput="calc()">
+  <div class="fee-box">Item Price <span id="p">₦0</span><br>StoneAI Fee (5%) <span id="f">₦0</span><br><hr><b>Buyer Pays Total</b> <span id="t">₦0</span></div>
+  <label>Seller Bank Account</label><input placeholder="e.g. 0123456789">
+  <label>Seller Bank</label><select><option>GTBank</option><option>Access Bank</option><option>First Bank</option><option>OPay</option><option>Moniepoint</option></select>
+  <button class="btn" onclick="alert('Next: Paystack will open here for ₦' + document.getElementById('t').innerText)">Pay Securely with Paystack</button>
+  <div class="step"><div class="dot">1</div><div><b>Payment Secured</b><br><small>Money held by StoneAI</small></div></div>
+  <div class="step"><div class="dot">2</div><div><b>Seller Delivers</b><br><small>Seller sends your item</small></div></div>
+  <div class="step"><div class="dot">3</div><div><b>Buyer Confirms</b><br><small>24 hours to confirm</small></div></div>
+  <div class="step"><div class="dot">4</div><div><b>Seller Gets Paid</b><br><small>Money released</small></div></div>
+  <button class="btn btn-white" onclick="alert('Confirmed! Money will be sent to seller now.')">I Have Received It - Confirm</button>
+  <button class="btn btn-outline" onclick="show('home')">Back to Home</button>
+</div>
+
+<!-- PAGE 4: ADMIN -->
+<div id="admin" class="page">
+  <h2>Admin Dashboard</h2>
+  <div class="card"><b>Total Secured: ₦1,285,000</b><br>Fees Earned: ₦64,250 • Active: 12 • Disputes: 1</div>
+  <div class="card"><b>#STN-1042 • iPhone 13 - DISPUTE</b><br>Buyer says screen cracked. Money LOCKED.<br><button class="btn" style="margin-top:10px">Refund Buyer</button><button class="btn btn-white" onclick="alert('Released to seller')">Release to Seller</button></div>
+  <div class="card"><b>#STN-1041 • PS5 - Waiting Confirmation</b><br>18:20:11 left to confirm.</div>
+  <button class="btn btn-outline" onclick="show('home')">Back to Home</button>
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function calc(){
+  let price = Number(document.getElementById('price').value || 0);
+  let fee = price * 0.05; let total = price + fee;
+  document.getElementById('p').innerText = '₦' + price.toLocaleString();
+  document.getElementById('f').innerText = '₦' + fee.toLocaleString();
+  document.getElementById('t').innerText = '₦' + total.toLocaleString();
+}
+</script>
 </body>
 </html>
