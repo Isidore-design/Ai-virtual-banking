@@ -1,13 +1,85 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>StoneAI Admin</title>
-<style>body{font-family:Arial;padding:20px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:10px;text-align:left}</style></head>
-<body><h2>StoneAI - All Orders</h2><button onclick="loadOrders()">Refresh</button><div id="list">Loading...</div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const c = supabase.createClient('https://djqkvofoutmjetvcnecv.supabase.co','sb_publishable_MgJza0BQSlcxIzpC0bat-w_jxmdCYE6');
-async function loadOrders(){
-  const {data} = await c.from('orders').select('*').order('created_at',{ascending:false});
-  let h='<table><tr><th>Name</th><th>Service</th><th>Amount</th><th>Details</th><th>Date</th></tr>';
-  data.forEach(o=>{ h+=`<tr><td>${o.customer_name}</td><td>${o.service}</td><td>₦${o.amount}</td><td>${o.details}</td><td>${new Date(o.created_at).toLocaleString()}</td></tr>` });
-  document.getElementById('list').innerHTML=h+'</table>';
-}
-loadOrders();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StoneAI Admin - Dashboard</title>
+<style>
+  body{font-family:Arial,sans-serif;background:#0A0F1E;color:#fff;margin:0;padding:16px}
+  .wrap{max-width:800px;margin:auto}
+  h1{color:#FFD700;margin:0} p{color:#aaa}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+  .stat{flex:1;min-width:140px;background:#111A33;padding:16px;border-radius:12px;border:1px solid #333;text-align:center}
+  .stat b{font-size:24px;color:#FFD700;display:block}
+  .stat span{font-size:13px;color:#aaa}
+  .card{background:#111A33;padding:16px;border-radius:12px;border:1px solid #333;margin-bottom:12px}
+  .top{display:flex;justify-content:space-between;align-items:center}
+  .badge{padding:5px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+  .secured{background:#FFD700;color:#000} .waiting{background:#FFA500;color:#000}
+  .dispute{background:red;color:#fff} .done{background:green;color:#fff}
+  .row{font-size:14px;color:#ccc;line-height:1.7;margin-top:8px}
+  button{padding:9px 14px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-right:6px;margin-top:10px}
+  .release{background:#FFD700} .refund{background:#fff} .view{background:transparent;border:1px solid #FFD700;color:#FFD700}
+  input,select{width:100%;padding:11px;margin-top:8px;border-radius:8px;border:none}
+  .filter{display:flex;gap:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>StoneAI ADMIN</h1>
+  <p>Secured Till You Confirm • You control all money movement</p>
+
+  <div class="stats">
+    <div class="stat"><b>₦1,285,000</b><span>Total Secured</span></div>
+    <div class="stat"><b>₦64,250</b><span>Your 5% Fees Earned</span></div>
+    <div class="stat"><b>12</b><span>Active Deals</span></div>
+    <div class="stat"><b style="color:red">1</b><span>Disputes</span></div>
+  </div>
+
+  <div class="filter">
+    <input placeholder="Search by buyer, seller, item...">
+    <select><option>All Status</option><option>Payment Secured</option><option>Waiting Confirmation</option><option>Dispute</option><option>Completed</option></select>
+  </div>
+
+  <!-- TRANSACTION 1 - DISPUTE -->
+  <div class="card">
+    <div class="top"><b>#STN-1042 • iPhone 13</b><span class="badge dispute">DISPUTE</span></div>
+    <div class="row">Buyer: Ada • Seller: Chidi Stores<br>Price: ₦250,000 • Fee: ₦12,500 • Total Paid: ₦262,500<br>Buyer says: "Screen is cracked, not as described"<br>Time left: <b style="color:red">06:12:45 - Auto-release paused</b></div>
+    <button class="refund" onclick="alert('Refund ₦262,500 to buyer. Seller gets ₦0')">Refund Buyer</button>
+    <button class="release" onclick="alert('Release ₦250,000 to seller. You keep ₦12,500')">Release to Seller</button>
+    <button class="view" onclick="alert('Chat / Evidence: Photos from buyer + seller')">View Evidence</button>
+  </div>
+
+  <!-- TRANSACTION 2 - WAITING CONFIRMATION -->
+  <div class="card">
+    <div class="top"><b>#STN-1041 • PS5 Console</b><span class="badge waiting">WAITING FOR CONFIRMATION</span></div>
+    <div class="row">Buyer: Tunde • Seller: Emeka Gadgets<br>Price: ₦480,000 • Fee: ₦24,000 • Total Paid: ₦504,000<br>Seller delivered: 10:42 AM • Buyer has <b>18:20:11 left</b> to confirm</div>
+    <button class="release" onclick="alert('Manual release: ₦480,000 to seller')">Force Release</button>
+    <button class="view" onclick="alert('Send reminder to buyer on WhatsApp')">Remind Buyer</button>
+  </div>
+
+  <!-- TRANSACTION 3 - PAYMENT SECURED -->
+  <div class="card">
+    <div class="top"><b>#STN-1040 • MacBook Air M2</b><span class="badge secured">PAYMENT SECURED</span></div>
+    <div class="row">Buyer: Funke • Seller: Lagos Tech Hub<br>Price: ₦750,000 • Fee: ₦37,500 • Total Paid: ₦787,500<br>Seller has NOT yet delivered. Waiting for seller.</div>
+    <button class="view" onclick="alert('Send WhatsApp to seller: Deliver now, money is secured')">Nudge Seller</button>
+  </div>
+
+  <!-- TRANSACTION 4 - COMPLETED -->
+  <div class="card">
+    <div class="top"><b>#STN-1039 • Sneakers - Nike Air</b><span class="badge done">COMPLETED</span></div>
+    <div class="row">Buyer: Blessing • Seller: PH Sneaker Plug<br>Price: ₦45,000 • Fee: ₦2,250 • Paid to seller: ₦45,000 • You earned: ₦2,250</div>
+  </div>
+
+  <div class="card" style="border-color:#FFD700">
+    <b style="color:#FFD700">⚠️ Admin Rules</b>
+    <div class="row">
+      1. NEVER release without buyer confirm OR 24h expiry, unless you have proof of delivery.<br>
+      2. If dispute: Ask both sides for photo/video evidence in 24h.<br>
+      3. If seller is wrong: Refund buyer FULL total (price + fee).<br>
+      4. If buyer is lying: Release to seller.
+    </div>
+  </div>
+</div>
+</body>
+</html>
